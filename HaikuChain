@@ -1,0 +1,62 @@
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.20;
+
+contract HaikuChain {
+    struct Haiku {
+        uint id;
+        string line1;
+        string line2;
+        string line3;
+        uint timestamp;
+    }
+
+    Haiku[] public haikus;
+    uint private nextId = 1;
+
+    string[] private fiveSyllables = [
+        "Silent autumn breeze",
+        "Bright moon in the sky",
+        "Old pond, frog jumps in",
+        "Morning dew glistens"
+    ];
+
+    string[] private sevenSyllables = [
+        "A gentle river flows quietly",
+        "Cherry blossoms dance in spring wind",
+        "Clouds drift over mountains high",
+        "Sunlight warms the forest floor"
+    ];
+
+    event HaikuCreated(uint id, string line1, string line2, string line3);
+
+    function generateHaiku() public returns(uint) {
+        uint seed = uint(keccak256(abi.encodePacked(block.timestamp, msg.sender, nextId)));
+
+        string memory l1 = fiveSyllables[seed % fiveSyllables.length];
+        string memory l2 = sevenSyllables[seed % sevenSyllables.length];
+        string memory l3 = fiveSyllables[(seed / 2) % fiveSyllables.length];
+
+        Haiku memory newHaiku = Haiku({
+            id: nextId,
+            line1: l1,
+            line2: l2,
+            line3: l3,
+            timestamp: block.timestamp
+        });
+
+        haikus.push(newHaiku);
+        emit HaikuCreated(nextId, l1, l2, l3);
+        nextId++;
+
+        return newHaiku.id;
+    }
+
+    function getHaiku(uint id) public view returns(Haiku memory) {
+        require(id > 0 && id < nextId, "Haiku does not exist");
+        return haikus[id - 1];
+    }
+
+    function totalHaikus() public view returns(uint) {
+        return haikus.length;
+    }
+}
